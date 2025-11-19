@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.0/marked.min.js"></script>
+    <!-- Highlight.js for code syntax highlighting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css">
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+</head>
+<body>
+    <!-- Mobile Header -->
+    <header class="mobile-header" id="mobileHeader">
+        <button class="icon-button" id="mobileSidebarToggle" aria-label="Toggle sidebar">
+            <span class="material-icons">menu</span>
+        </button>
+        <div class="mobile-title">
+            <div class="gemini-icon-small"></div>
+            <span>Gemini</span>
+        </div>
+        <button class="icon-button" id="mobileNewChat" aria-label="New chat">
+            <span class="material-icons">add</span>
+        </button>
+    </header>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="new-chat-button" id="newChatButton">
+                    <span class="material-icons">add</span>
+                    <span>New chat</span>
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <span class="material-icons search-icon">search</span>
+                <input type="text" class="search-input" id="sidebarSearch" placeholder="Search conversations">
+            </div>
+
+            <!-- Upload/Load JSON -->
+            <div class="upload-container">
+                <input type="file" id="jsonUpload" accept=".json" style="display: none;">
+                <button class="upload-button" id="uploadButton">
+                    <span class="material-icons">upload_file</span>
+                    <span>Load Gemini Export</span>
+                </button>
+            </div>
+
+            <!-- Conversation List -->
+            <div class="conversation-list" id="conversationList">
+                <!-- Empty state -->
+                <div class="empty-state" id="emptyState">
+                    <div class="gemini-icon-large"></div>
+                    <h3>No conversations loaded</h3>
+                    <p>Upload your Gemini export JSON to view your conversation history</p>
+                </div>
+                <!-- Conversations will be dynamically loaded here -->
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="model-indicator">
+                    <div class="gemini-icon-small"></div>
+                    <span class="model-name">Gemini</span>
+                </div>
+                <div class="top-bar-actions">
+                    <button class="icon-button" id="searchButton" aria-label="Search" title="Search (Ctrl+K)">
+                        <span class="material-icons">search</span>
+                    </button>
+                    <button class="icon-button" id="exportButton" aria-label="Export" title="Export conversation">
+                        <span class="material-icons">download</span>
+                    </button>
+                    <button class="icon-button conversation-menu-button" id="conversationMenuButton" aria-label="More options">
+                        <span class="material-icons">more_vert</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Container -->
+            <div class="messages-container" id="messagesContainer">
+                <!-- Welcome Screen -->
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="gemini-logo-large"></div>
+                    <h1 class="welcome-title">Hello</h1>
+                    <p class="welcome-subtitle">How can I help you today?</p>
+                    <div class="sample-prompts">
+                        <div class="prompt-card">
+                            <span class="material-icons">lightbulb</span>
+                            <span>Select a conversation to view</span>
+                        </div>
+                        <div class="prompt-card">
+                            <span class="material-icons">upload_file</span>
+                            <span>Load your Gemini export</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Messages will be dynamically loaded here -->
+                <div class="messages" id="messages" style="display: none;"></div>
+            </div>
+
+            <!-- Message Composer (Display Only) -->
+            <div class="composer-container">
+                <div class="composer">
+                    <div class="composer-input-wrapper">
+                        <textarea
+                            class="composer-input"
+                            placeholder="Enter a prompt here"
+                            rows="1"
+                            disabled
+                            aria-label="Message input (view only)"
+                        ></textarea>
+                        <div class="composer-actions">
+                            <button class="icon-button" disabled aria-label="Attach file">
+                                <span class="material-icons">attach_file</span>
+                            </button>
+                            <button class="icon-button" disabled aria-label="Use microphone">
+                                <span class="material-icons">mic</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="composer-hint">
+                        <span class="material-icons">info</span>
+                        <span>This is a viewer for exported conversations. The composer is for display only.</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Conversation Menu Dropdown -->
+    <div class="dropdown-menu" id="conversationMenu" style="display: none;">
+        <button class="menu-item" id="exportMarkdown">
+            <span class="material-icons">article</span>
+            <span>Export as Markdown</span>
+        </button>
+        <button class="menu-item" id="copyToClipboard">
+            <span class="material-icons">content_copy</span>
+            <span>Copy to clipboard</span>
+        </button>
+        <button class="menu-item" id="shareLink">
+            <span class="material-icons">link</span>
+            <span>Copy share link</span>
+        </button>
+        <div class="menu-divider"></div>
+        <button class="menu-item" id="deleteConversation">
+            <span class="material-icons">delete</span>
+            <span>Delete from view</span>
+        </button>
+    </div>
+
+    <!-- Search Modal -->
+    <div class="search-modal" id="searchModal" style="display: none;">
+        <div class="search-modal-content">
+            <div class="search-modal-header">
+                <span class="material-icons">search</span>
+                <input type="text" class="search-modal-input" id="searchModalInput" placeholder="Search all conversations">
+                <button class="icon-button" id="closeSearchModal" aria-label="Close search">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="search-results" id="searchResults">
+                <!-- Search results will be dynamically loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p>Loading conversations...</p>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="parser.js"></script>
+    <script src="search.js"></script>
+    <script src="ui.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
